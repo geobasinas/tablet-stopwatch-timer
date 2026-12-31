@@ -24,10 +24,8 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,10 +61,10 @@ fun StopwatchScreen(
         val isTablet = maxWidth >= 600.dp
 
         val digitSp = when {
-            maxWidth >= 1000.dp && maxHeight >= 600.dp -> 156.sp
-            maxWidth >= 800.dp && maxHeight >= 520.dp -> 134.sp
-            maxWidth >= 600.dp -> 108.sp
-            maxWidth >= 420.dp -> 70.sp
+            maxWidth >= 1000.dp && maxHeight >= 600.dp -> 168.sp
+            maxWidth >= 800.dp && maxHeight >= 520.dp -> 144.sp
+            maxWidth >= 600.dp -> 114.sp
+            maxWidth >= 420.dp -> 72.sp
             else -> 54.sp
         }
         val unitSp = if (isTablet) 16.sp else 12.sp
@@ -85,45 +83,33 @@ fun StopwatchScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Massive clean HH:MM:SS display card
-            Surface(
-                shape = RoundedCornerShape(if (isTablet) 40.dp else 28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                tonalElevation = 2.dp,
-                modifier = Modifier.widthIn(max = 1080.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(
-                        horizontal = if (isTablet) 56.dp else 24.dp,
-                        vertical = if (isTablet) 42.dp else 26.dp
-                    )
-                ) {
-                    TimeSegment(
-                        value = "%02d".format(hours),
-                        label = "HOURS",
-                        digitSp = digitSp,
-                        unitSp = unitSp
-                    )
-                    ColonSeparator(digitSp = digitSp, isActive = state.isRunning)
-                    TimeSegment(
-                        value = "%02d".format(minutes),
-                        label = "MINUTES",
-                        digitSp = digitSp,
-                        unitSp = unitSp
-                    )
-                    ColonSeparator(digitSp = digitSp, isActive = state.isRunning)
-                    TimeSegment(
-                        value = "%02d".format(seconds),
-                        label = "SECONDS",
-                        digitSp = digitSp,
-                        unitSp = unitSp
-                    )
-                }
+                TimeSegment(
+                    value = "%02d".format(hours),
+                    label = "HOURS",
+                    digitSp = digitSp,
+                    unitSp = unitSp
+                )
+                ColonSeparator(digitSp = digitSp)
+                TimeSegment(
+                    value = "%02d".format(minutes),
+                    label = "MINUTES",
+                    digitSp = digitSp,
+                    unitSp = unitSp
+                )
+                ColonSeparator(digitSp = digitSp)
+                TimeSegment(
+                    value = "%02d".format(seconds),
+                    label = "SECONDS",
+                    digitSp = digitSp,
+                    unitSp = unitSp
+                )
             }
 
-            Spacer(modifier = Modifier.height(if (isTablet) 44.dp else 28.dp))
+            Spacer(modifier = Modifier.height(if (isTablet) 52.dp else 32.dp))
 
             val primaryCorner by animateDpAsState(
                 targetValue = if (state.isRunning) 26.dp else 44.dp,
@@ -132,7 +118,7 @@ fun StopwatchScreen(
             )
             val primaryBg by animateColorAsState(
                 targetValue = if (state.isRunning) {
-                    MaterialTheme.colorScheme.tertiary
+                    MaterialTheme.colorScheme.primaryContainer
                 } else {
                     MaterialTheme.colorScheme.primary
                 },
@@ -140,7 +126,7 @@ fun StopwatchScreen(
             )
             val primaryFg by animateColorAsState(
                 targetValue = if (state.isRunning) {
-                    MaterialTheme.colorScheme.onTertiary
+                    MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
                     MaterialTheme.colorScheme.onPrimary
                 },
@@ -151,13 +137,17 @@ fun StopwatchScreen(
                 horizontalArrangement = Arrangement.spacedBy(if (isTablet) 24.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FilledTonalButton(
+                Button(
                     onClick = {
                         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onReset()
                     },
                     enabled = state.elapsedMillis > 0L,
                     shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.height(secondaryBtnHeight),
                     contentPadding = PaddingValues(horizontal = if (isTablet) 36.dp else 22.dp)
                 ) {
@@ -223,7 +213,7 @@ private fun TimeSegment(
                 fontWeight = FontWeight.Bold,
                 fontFeatureSettings = "tnum"
             ),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1
         )
         Text(
@@ -240,8 +230,7 @@ private fun TimeSegment(
 
 @Composable
 private fun ColonSeparator(
-    digitSp: androidx.compose.ui.unit.TextUnit,
-    isActive: Boolean
+    digitSp: androidx.compose.ui.unit.TextUnit
 ) {
     Text(
         text = ":",
@@ -249,11 +238,7 @@ private fun ColonSeparator(
             fontSize = digitSp * 0.85f,
             fontWeight = FontWeight.SemiBold
         ),
-        color = if (isActive) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-        },
-        modifier = Modifier.padding(horizontal = 6.dp)
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+        modifier = Modifier.padding(horizontal = 8.dp)
     )
 }

@@ -40,16 +40,15 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -134,19 +133,19 @@ private fun TimerPickerContent(
     val haptic = LocalHapticFeedback.current
 
     val itemHeight = when {
-        isTablet && !isCompactHeight -> 114.dp
-        isTablet -> 92.dp
-        else -> 76.dp
+        isTablet && !isCompactHeight -> 120.dp
+        isTablet -> 96.dp
+        else -> 78.dp
     }
     val wheelFontSize = when {
-        maxWidthDp >= 900.dp && !isCompactHeight -> 104.sp
-        maxWidthDp >= 600.dp && !isCompactHeight -> 88.sp
-        maxWidthDp >= 600.dp -> 74.sp
-        else -> 54.sp
+        maxWidthDp >= 900.dp && !isCompactHeight -> 112.sp
+        maxWidthDp >= 600.dp && !isCompactHeight -> 94.sp
+        maxWidthDp >= 600.dp -> 78.sp
+        else -> 56.sp
     }
     val wheelWidth = when {
-        maxWidthDp >= 900.dp -> 210.dp
-        maxWidthDp >= 600.dp -> 170.dp
+        maxWidthDp >= 900.dp -> 220.dp
+        maxWidthDp >= 600.dp -> 176.dp
         else -> 98.dp
     }
 
@@ -162,106 +161,94 @@ private fun TimerPickerContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Clean Infinite HH : MM : SS Drag Wheel Card (no tag above, no colored selection band)
-        Surface(
-            shape = RoundedCornerShape(if (isTablet) 40.dp else 28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            tonalElevation = 2.dp,
-            modifier = Modifier.widthIn(max = 960.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(
-                    horizontal = if (isTablet) 42.dp else 16.dp,
-                    vertical = if (isTablet && !isCompactHeight) 28.dp else 18.dp
-                )
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    WheelHeader("HOURS", wheelWidth, isTablet)
-                    Spacer(modifier = Modifier.width(if (isTablet) 34.dp else 18.dp))
-                    WheelHeader("MINUTES", wheelWidth, isTablet)
-                    Spacer(modifier = Modifier.width(if (isTablet) 34.dp else 18.dp))
-                    WheelHeader("SECONDS", wheelWidth, isTablet)
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    InfiniteWheelPicker(
-                        itemCount = 100,
-                        value = state.pickedHours,
-                        revision = state.pickerRevision,
-                        onValueChange = onHoursChange,
-                        itemHeight = itemHeight,
-                        fontSize = wheelFontSize,
-                        hapticsEnabled = hapticsEnabled,
-                        modifier = Modifier.width(wheelWidth)
-                    )
-
-                    Text(
-                        text = ":",
-                        style = TextStyle(
-                            fontSize = wheelFontSize * 0.78f,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = if (isTablet) 8.dp else 2.dp)
-                    )
-
-                    InfiniteWheelPicker(
-                        itemCount = 60,
-                        value = state.pickedMinutes,
-                        revision = state.pickerRevision,
-                        onValueChange = onMinutesChange,
-                        itemHeight = itemHeight,
-                        fontSize = wheelFontSize,
-                        hapticsEnabled = hapticsEnabled,
-                        modifier = Modifier.width(wheelWidth)
-                    )
-
-                    Text(
-                        text = ":",
-                        style = TextStyle(
-                            fontSize = wheelFontSize * 0.78f,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = if (isTablet) 8.dp else 2.dp)
-                    )
-
-                    InfiniteWheelPicker(
-                        itemCount = 60,
-                        value = state.pickedSeconds,
-                        revision = state.pickerRevision,
-                        onValueChange = onSecondsChange,
-                        itemHeight = itemHeight,
-                        fontSize = wheelFontSize,
-                        hapticsEnabled = hapticsEnabled,
-                        modifier = Modifier.width(wheelWidth)
-                    )
-                }
-            }
+            WheelHeader("HOURS", wheelWidth, isTablet)
+            Spacer(modifier = Modifier.width(if (isTablet) 36.dp else 18.dp))
+            WheelHeader("MINUTES", wheelWidth, isTablet)
+            Spacer(modifier = Modifier.width(if (isTablet) 36.dp else 18.dp))
+            WheelHeader("SECONDS", wheelWidth, isTablet)
         }
 
-        Spacer(modifier = Modifier.height(if (isTablet && !isCompactHeight) 36.dp else 24.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            InfiniteWheelPicker(
+                itemCount = 100,
+                value = state.pickedHours,
+                revision = state.pickerRevision,
+                onValueChange = onHoursChange,
+                itemHeight = itemHeight,
+                fontSize = wheelFontSize,
+                hapticsEnabled = hapticsEnabled,
+                modifier = Modifier.width(wheelWidth)
+            )
+
+            Text(
+                text = ":",
+                style = TextStyle(
+                    fontSize = wheelFontSize * 0.78f,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.padding(horizontal = if (isTablet) 8.dp else 2.dp)
+            )
+
+            InfiniteWheelPicker(
+                itemCount = 60,
+                value = state.pickedMinutes,
+                revision = state.pickerRevision,
+                onValueChange = onMinutesChange,
+                itemHeight = itemHeight,
+                fontSize = wheelFontSize,
+                hapticsEnabled = hapticsEnabled,
+                modifier = Modifier.width(wheelWidth)
+            )
+
+            Text(
+                text = ":",
+                style = TextStyle(
+                    fontSize = wheelFontSize * 0.78f,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.padding(horizontal = if (isTablet) 8.dp else 2.dp)
+            )
+
+            InfiniteWheelPicker(
+                itemCount = 60,
+                value = state.pickedSeconds,
+                revision = state.pickerRevision,
+                onValueChange = onSecondsChange,
+                itemHeight = itemHeight,
+                fontSize = wheelFontSize,
+                hapticsEnabled = hapticsEnabled,
+                modifier = Modifier.width(wheelWidth)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(if (isTablet && !isCompactHeight) 40.dp else 26.dp))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(if (isTablet) 20.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (state.pickedTotalMillis > 0L) {
-                FilledTonalButton(
+                Button(
                     onClick = {
                         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onClearPicked()
                     },
                     shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.height(if (isTablet) 78.dp else 60.dp),
                     contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 20.dp)
                 ) {
@@ -316,9 +303,9 @@ private fun WheelHeader(
             style = MaterialTheme.typography.labelLarge.copy(
                 fontSize = if (isTablet) 16.sp else 12.sp,
                 letterSpacing = 2.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium
             ),
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -365,17 +352,11 @@ private fun TimerCountdownContent(
     )
 
     val digitSp = when {
-        maxWidthDp >= 1000.dp -> 156.sp
-        maxWidthDp >= 800.dp -> 134.sp
-        maxWidthDp >= 600.dp -> 108.sp
-        maxWidthDp >= 420.dp -> 70.sp
+        maxWidthDp >= 1000.dp -> 168.sp
+        maxWidthDp >= 800.dp -> 144.sp
+        maxWidthDp >= 600.dp -> 114.sp
+        maxWidthDp >= 420.dp -> 72.sp
         else -> 54.sp
-    }
-
-    val cardColor = if (isFinished) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = pulseAlpha)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
     }
 
     Column(
@@ -390,61 +371,56 @@ private fun TimerCountdownContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Surface(
-            shape = RoundedCornerShape(if (isTablet) 40.dp else 28.dp),
-            color = cardColor,
-            tonalElevation = 2.dp,
-            modifier = Modifier.widthIn(max = 1080.dp)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.widthIn(max = 880.dp)
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(
-                    horizontal = if (isTablet) 56.dp else 24.dp,
-                    vertical = if (isTablet) 42.dp else 26.dp
-                )
-            ) {
-                Text(
-                    text = "%02d:%02d:%02d".format(hours, minutes, seconds),
-                    style = TextStyle(
-                        fontSize = digitSp,
-                        fontWeight = FontWeight.Bold,
-                        fontFeatureSettings = "tnum"
-                    ),
-                    color = if (isFinished) {
-                        MaterialTheme.colorScheme.onErrorContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    maxLines = 1
-                )
+            Text(
+                text = "%02d:%02d:%02d".format(hours, minutes, seconds),
+                style = TextStyle(
+                    fontSize = digitSp,
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = if (isFinished) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onBackground
+                },
+                maxLines = 1,
+                modifier = if (isFinished) Modifier.alpha(pulseAlpha) else Modifier
+            )
 
-                Spacer(modifier = Modifier.height(if (isTablet) 24.dp else 16.dp))
+            Spacer(modifier = Modifier.height(if (isTablet) 28.dp else 18.dp))
 
-                LinearProgressIndicator(
-                    progress = { animatedProgress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(if (isTablet) 14.dp else 10.dp)
-                        .clip(CircleShape),
-                    color = if (isFinished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-            }
+            LinearProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier
+                    .fillMaxWidth(0.85f)
+                    .height(if (isTablet) 10.dp else 8.dp)
+                    .clip(CircleShape),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            )
         }
 
-        Spacer(modifier = Modifier.height(if (isTablet) 44.dp else 28.dp))
+        Spacer(modifier = Modifier.height(if (isTablet) 52.dp else 32.dp))
 
         if (isFinished) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(if (isTablet) 20.dp else 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FilledTonalButton(
+                Button(
                     onClick = {
                         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onRestart()
                     },
                     shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.height(if (isTablet) 80.dp else 64.dp),
                     contentPadding = PaddingValues(horizontal = if (isTablet) 36.dp else 22.dp)
                 ) {
@@ -467,10 +443,6 @@ private fun TimerCountdownContent(
                         onReset()
                     },
                     shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
                     modifier = Modifier
                         .height(if (isTablet) 86.dp else 66.dp)
                         .widthIn(min = if (isTablet) 220.dp else 160.dp),
@@ -496,11 +468,11 @@ private fun TimerCountdownContent(
                 label = "timerCorner"
             )
             val primaryBg by animateColorAsState(
-                targetValue = if (isRunning) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                targetValue = if (isRunning) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary,
                 label = "timerPrimaryBg"
             )
             val primaryFg by animateColorAsState(
-                targetValue = if (isRunning) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary,
+                targetValue = if (isRunning) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary,
                 label = "timerPrimaryFg"
             )
 
@@ -508,12 +480,16 @@ private fun TimerCountdownContent(
                 horizontalArrangement = Arrangement.spacedBy(if (isTablet) 20.dp else 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FilledTonalButton(
+                Button(
                     onClick = {
                         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onReset()
                     },
                     shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.height(if (isTablet) 78.dp else 60.dp),
                     contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 18.dp)
                 ) {
@@ -556,12 +532,16 @@ private fun TimerCountdownContent(
                     )
                 }
 
-                FilledTonalButton(
+                Button(
                     onClick = {
                         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onAddOneMinute()
                     },
                     shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.height(if (isTablet) 78.dp else 60.dp),
                     contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 18.dp)
                 ) {
