@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.58"
+        android:scaleY="0.58"
+        android:translateX="22.68"
+        android:translateY="22.68">
+        <!-- Top button -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M42,10h24v8h-24z" />
+        <!-- Outer ring -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,24C34.12,24 18,40.12 18,60C18,79.88 34.12,96 54,96C73.88,96 90,79.88 90,60C90,40.12 73.88,24 54,24ZM54,86C39.64,86 28,74.36 28,60C28,45.64 39.64,34 54,34C68.36,34 80,45.64 80,60C80,74.36 68.36,86 54,86Z" />
+        <!-- Clock hands -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50,40h8v22h-8z" />
+        <path
+            android:fillColor="#D2E3FC"
+            android:pathData="M54,56l16,10l-4.5,6.8l-16,-10z" />
+    </group>
+</vector>
