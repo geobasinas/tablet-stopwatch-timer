@@ -92,7 +92,6 @@ private fun ChronoTabApp(vm: MainViewModel) {
                             onClearPicked = vm::clearPickedTime,
                             onStart = vm::startTimer,
                             onPause = vm::pauseTimer,
-                            onAddOneMinute = vm::addOneMinuteToTimer,
                             onReset = vm::resetTimer,
                             onRestart = vm::restartTimer
                         )

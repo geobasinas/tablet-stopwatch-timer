@@ -4,13 +4,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,9 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -70,7 +66,6 @@ fun TimerScreen(
     onClearPicked: () -> Unit,
     onStart: () -> Unit,
     onPause: () -> Unit,
-    onAddOneMinute: () -> Unit,
     onReset: () -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier
@@ -108,7 +103,6 @@ fun TimerScreen(
                     hapticsEnabled = hapticsEnabled,
                     onStart = onStart,
                     onPause = onPause,
-                    onAddOneMinute = onAddOneMinute,
                     onReset = onReset,
                     onRestart = onRestart
                 )
@@ -133,14 +127,14 @@ private fun TimerPickerContent(
     val haptic = LocalHapticFeedback.current
 
     val itemHeight = when {
-        isTablet && !isCompactHeight -> 120.dp
-        isTablet -> 96.dp
-        else -> 78.dp
+        isTablet && !isCompactHeight -> 116.dp
+        isTablet -> 94.dp
+        else -> 76.dp
     }
     val wheelFontSize = when {
-        maxWidthDp >= 900.dp && !isCompactHeight -> 112.sp
-        maxWidthDp >= 600.dp && !isCompactHeight -> 94.sp
-        maxWidthDp >= 600.dp -> 78.sp
+        maxWidthDp >= 900.dp && !isCompactHeight -> 110.sp
+        maxWidthDp >= 600.dp && !isCompactHeight -> 92.sp
+        maxWidthDp >= 600.dp -> 76.sp
         else -> 56.sp
     }
     val wheelWidth = when {
@@ -148,6 +142,11 @@ private fun TimerPickerContent(
         maxWidthDp >= 600.dp -> 176.dp
         else -> 98.dp
     }
+
+    val btnHeight = if (isTablet) 96.dp else 72.dp
+    val btnWidth = if (isTablet) 260.dp else 164.dp
+    val btnIconSize = if (isTablet) 36.dp else 28.dp
+    val btnFontSize = if (isTablet) 26.sp else 20.sp
 
     Column(
         modifier = Modifier
@@ -232,32 +231,40 @@ private fun TimerPickerContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(if (isTablet && !isCompactHeight) 40.dp else 26.dp))
+        Spacer(modifier = Modifier.height(if (isTablet && !isCompactHeight) 36.dp else 24.dp))
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(if (isTablet) 20.dp else 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (isTablet) 24.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (state.pickedTotalMillis > 0L) {
-                Button(
-                    onClick = {
-                        if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onClearPicked()
-                    },
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    modifier = Modifier.height(if (isTablet) 78.dp else 60.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 20.dp)
-                ) {
-                    Text(
-                        text = "Clear",
-                        fontSize = if (isTablet) 22.sp else 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+            Button(
+                onClick = {
+                    if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClearPicked()
+                },
+                enabled = state.pickedTotalMillis > 0L,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                modifier = Modifier
+                    .height(btnHeight)
+                    .width(btnWidth),
+                contentPadding = PaddingValues(horizontal = 24.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Clear",
+                    modifier = Modifier.size(btnIconSize)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = "Clear",
+                    fontSize = btnFontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
             }
 
             Button(
@@ -268,20 +275,21 @@ private fun TimerPickerContent(
                 enabled = state.pickedTotalMillis > 0L,
                 shape = CircleShape,
                 modifier = Modifier
-                    .height(if (isTablet) 86.dp else 66.dp)
-                    .widthIn(min = if (isTablet) 260.dp else 180.dp),
-                contentPadding = PaddingValues(horizontal = if (isTablet) 44.dp else 28.dp)
+                    .height(btnHeight)
+                    .width(btnWidth),
+                contentPadding = PaddingValues(horizontal = 24.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.PlayArrow,
-                    contentDescription = "Start timer",
-                    modifier = Modifier.size(if (isTablet) 38.dp else 30.dp)
+                    contentDescription = "Start",
+                    modifier = Modifier.size(btnIconSize)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "Start Timer",
-                    fontSize = if (isTablet) 26.sp else 20.sp,
-                    fontWeight = FontWeight.SemiBold
+                    text = "Start",
+                    fontSize = btnFontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
                 )
             }
         }
@@ -318,7 +326,6 @@ private fun TimerCountdownContent(
     hapticsEnabled: Boolean,
     onStart: () -> Unit,
     onPause: () -> Unit,
-    onAddOneMinute: () -> Unit,
     onReset: () -> Unit,
     onRestart: () -> Unit
 ) {
@@ -358,6 +365,11 @@ private fun TimerCountdownContent(
         maxWidthDp >= 420.dp -> 72.sp
         else -> 54.sp
     }
+
+    val btnHeight = if (isTablet) 96.dp else 72.dp
+    val btnWidth = if (isTablet) 260.dp else 164.dp
+    val btnIconSize = if (isTablet) 36.dp else 28.dp
+    val btnFontSize = if (isTablet) 26.sp else 20.sp
 
     Column(
         modifier = Modifier
@@ -408,7 +420,7 @@ private fun TimerCountdownContent(
 
         if (isFinished) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(if (isTablet) 20.dp else 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (isTablet) 24.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
@@ -421,19 +433,22 @@ private fun TimerCountdownContent(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ),
-                    modifier = Modifier.height(if (isTablet) 80.dp else 64.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 36.dp else 22.dp)
+                    modifier = Modifier
+                        .height(btnHeight)
+                        .width(btnWidth),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Replay,
                         contentDescription = "Restart",
-                        modifier = Modifier.size(if (isTablet) 32.dp else 24.dp)
+                        modifier = Modifier.size(btnIconSize)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Restart",
-                        fontSize = if (isTablet) 22.sp else 18.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontSize = btnFontSize,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
 
@@ -444,29 +459,25 @@ private fun TimerCountdownContent(
                     },
                     shape = CircleShape,
                     modifier = Modifier
-                        .height(if (isTablet) 86.dp else 66.dp)
-                        .widthIn(min = if (isTablet) 220.dp else 160.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 40.dp else 28.dp)
+                        .height(btnHeight)
+                        .width(btnWidth),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.NotificationsOff,
                         contentDescription = "Dismiss",
-                        modifier = Modifier.size(if (isTablet) 34.dp else 26.dp)
+                        modifier = Modifier.size(btnIconSize)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Dismiss",
-                        fontSize = if (isTablet) 24.sp else 20.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontSize = btnFontSize,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
             }
         } else {
-            val primaryCorner by animateDpAsState(
-                targetValue = if (isRunning) 26.dp else 44.dp,
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                label = "timerCorner"
-            )
             val primaryBg by animateColorAsState(
                 targetValue = if (isRunning) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary,
                 label = "timerPrimaryBg"
@@ -477,7 +488,7 @@ private fun TimerCountdownContent(
             )
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(if (isTablet) 20.dp else 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (isTablet) 24.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
@@ -490,18 +501,23 @@ private fun TimerCountdownContent(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ),
-                    modifier = Modifier.height(if (isTablet) 78.dp else 60.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 18.dp)
+                    modifier = Modifier
+                        .height(btnHeight)
+                        .width(btnWidth),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = "Reset",
-                        modifier = Modifier.size(if (isTablet) 30.dp else 24.dp)
+                        modifier = Modifier.size(btnIconSize)
                     )
-                    if (isTablet) {
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text("Reset", fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Reset",
+                        fontSize = btnFontSize,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
                 }
 
                 Button(
@@ -509,52 +525,27 @@ private fun TimerCountdownContent(
                         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         if (isRunning) onPause() else onStart()
                     },
-                    shape = RoundedCornerShape(primaryCorner),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = primaryBg,
                         contentColor = primaryFg
                     ),
                     modifier = Modifier
-                        .height(if (isTablet) 86.dp else 66.dp)
-                        .widthIn(min = if (isTablet) 250.dp else 160.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 42.dp else 28.dp)
+                        .height(btnHeight)
+                        .width(btnWidth),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
                     Icon(
                         imageVector = if (isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = if (isRunning) "Pause" else "Resume",
-                        modifier = Modifier.size(if (isTablet) 38.dp else 30.dp)
+                        modifier = Modifier.size(btnIconSize)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = if (isRunning) "Pause" else "Resume",
-                        fontSize = if (isTablet) 26.sp else 20.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                Button(
-                    onClick = {
-                        if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onAddOneMinute()
-                    },
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    modifier = Modifier.height(if (isTablet) 78.dp else 60.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 18.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Add 1 minute",
-                        modifier = Modifier.size(if (isTablet) 28.dp else 22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "1m",
-                        fontSize = if (isTablet) 22.sp else 16.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontSize = btnFontSize,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
             }

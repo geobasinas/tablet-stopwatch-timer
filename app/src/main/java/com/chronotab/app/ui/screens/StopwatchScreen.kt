@@ -1,9 +1,6 @@
 package com.chronotab.app.ui.screens
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,9 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -68,8 +63,10 @@ fun StopwatchScreen(
             else -> 54.sp
         }
         val unitSp = if (isTablet) 16.sp else 12.sp
-        val primaryBtnHeight = if (isTablet) 86.dp else 66.dp
-        val secondaryBtnHeight = if (isTablet) 78.dp else 60.dp
+        val btnHeight = if (isTablet) 96.dp else 72.dp
+        val btnWidth = if (isTablet) 260.dp else 164.dp
+        val btnIconSize = if (isTablet) 36.dp else 28.dp
+        val btnFontSize = if (isTablet) 26.sp else 20.sp
 
         Column(
             modifier = Modifier
@@ -111,11 +108,6 @@ fun StopwatchScreen(
 
             Spacer(modifier = Modifier.height(if (isTablet) 52.dp else 32.dp))
 
-            val primaryCorner by animateDpAsState(
-                targetValue = if (state.isRunning) 26.dp else 44.dp,
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                label = "primaryCorner"
-            )
             val primaryBg by animateColorAsState(
                 targetValue = if (state.isRunning) {
                     MaterialTheme.colorScheme.primaryContainer
@@ -148,22 +140,23 @@ fun StopwatchScreen(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ),
-                    modifier = Modifier.height(secondaryBtnHeight),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 36.dp else 22.dp)
+                    modifier = Modifier
+                        .height(btnHeight)
+                        .width(btnWidth),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = "Reset",
-                        modifier = Modifier.size(if (isTablet) 30.dp else 24.dp)
+                        modifier = Modifier.size(btnIconSize)
                     )
-                    if (isTablet) {
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Reset",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Reset",
+                        fontSize = btnFontSize,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
                 }
 
                 Button(
@@ -171,26 +164,27 @@ fun StopwatchScreen(
                         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onToggle()
                     },
-                    shape = RoundedCornerShape(primaryCorner),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = primaryBg,
                         contentColor = primaryFg
                     ),
                     modifier = Modifier
-                        .height(primaryBtnHeight)
-                        .widthIn(min = if (isTablet) 260.dp else 176.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 44.dp else 28.dp)
+                        .height(btnHeight)
+                        .width(btnWidth),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
                     Icon(
                         imageVector = if (state.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = if (state.isRunning) "Pause" else "Start",
-                        modifier = Modifier.size(if (isTablet) 38.dp else 30.dp)
+                        modifier = Modifier.size(btnIconSize)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = if (state.isRunning) "Pause" else if (state.elapsedMillis > 0L) "Resume" else "Start",
-                        fontSize = if (isTablet) 26.sp else 20.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontSize = btnFontSize,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
             }
