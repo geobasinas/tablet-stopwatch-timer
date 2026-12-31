@@ -81,7 +81,6 @@ private fun ChronoTabApp(vm: MainViewModel) {
                             state = stopwatch,
                             hapticsEnabled = settings.hapticFeedbackEnabled,
                             onToggle = vm::toggleStopwatch,
-                            onLap = vm::recordLap,
                             onReset = vm::resetStopwatch
                         )
                         NavTab.TIMER -> TimerScreen(
@@ -90,7 +89,7 @@ private fun ChronoTabApp(vm: MainViewModel) {
                             onHoursChange = vm::setPickedHours,
                             onMinutesChange = vm::setPickedMinutes,
                             onSecondsChange = vm::setPickedSeconds,
-                            onApplyPreset = vm::applyTimerPreset,
+                            onClearPicked = vm::clearPickedTime,
                             onStart = vm::startTimer,
                             onPause = vm::pauseTimer,
                             onAddOneMinute = vm::addOneMinuteToTimer,

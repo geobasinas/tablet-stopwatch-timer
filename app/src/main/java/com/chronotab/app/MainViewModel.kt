@@ -29,16 +29,9 @@ enum class NavTab(val label: String) {
     SETTINGS("Settings")
 }
 
-data class LapRecord(
-    val number: Int,
-    val lapMillis: Long,
-    val totalMillis: Long
-)
-
 data class StopwatchUiState(
     val elapsedMillis: Long = 0L,
-    val isRunning: Boolean = false,
-    val laps: List<LapRecord> = emptyList()
+    val isRunning: Boolean = false
 )
 
 enum class TimerPhase {
@@ -79,7 +72,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var stopwatchJob: Job? = null
     private var stopwatchStartRealtime: Long = 0L
     private var stopwatchAccumulated: Long = 0L
-    private var lastLapTotalMillis: Long = 0L
 
     private var timerJob: Job? = null
     private var timerEndRealtime: Long = 0L
@@ -109,7 +101,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val now = SystemClock.elapsedRealtime()
                 val elapsed = stopwatchAccumulated + (now - stopwatchStartRealtime)
                 _stopwatch.update { it.copy(elapsedMillis = elapsed) }
-                delay(33L)
+                delay(100L)
             }
         }
     }
@@ -122,23 +114,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _stopwatch.update { it.copy(elapsedMillis = stopwatchAccumulated, isRunning = false) }
     }
 
-    fun recordLap() {
-        val current = _stopwatch.value
-        if (current.elapsedMillis <= 0L) return
-        val total = current.elapsedMillis
-        val lapDuration = (total - lastLapTotalMillis).coerceAtLeast(0L)
-        lastLapTotalMillis = total
-        val nextNumber = current.laps.size + 1
-        _stopwatch.update {
-            it.copy(laps = listOf(LapRecord(nextNumber, lapDuration, total)) + it.laps)
-        }
-    }
-
     fun resetStopwatch() {
         stopwatchJob?.cancel()
         stopwatchJob = null
         stopwatchAccumulated = 0L
-        lastLapTotalMillis = 0L
         _stopwatch.value = StopwatchUiState()
     }
 
@@ -159,12 +138,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _timer.update { it.copy(pickedSeconds = normalized) }
     }
 
-    fun applyTimerPreset(hours: Int, minutes: Int, seconds: Int) {
+    fun clearPickedTime() {
         _timer.update {
             it.copy(
-                pickedHours = hours.coerceIn(0, 99),
-                pickedMinutes = minutes.coerceIn(0, 59),
-                pickedSeconds = seconds.coerceIn(0, 59),
+                pickedHours = 0,
+                pickedMinutes = 0,
+                pickedSeconds = 0,
                 pickerRevision = it.pickerRevision + 1
             )
         }

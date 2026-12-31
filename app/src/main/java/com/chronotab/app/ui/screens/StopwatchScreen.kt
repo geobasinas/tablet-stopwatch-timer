@@ -5,25 +5,20 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -44,7 +39,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.chronotab.app.LapRecord
 import com.chronotab.app.StopwatchUiState
 
 @Composable
@@ -52,7 +46,6 @@ fun StopwatchScreen(
     state: StopwatchUiState,
     hapticsEnabled: Boolean,
     onToggle: () -> Unit,
-    onLap: () -> Unit,
     onReset: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,26 +55,23 @@ fun StopwatchScreen(
     val hours = (totalSeconds / 3600L).toInt()
     val minutes = ((totalSeconds % 3600L) / 60L).toInt()
     val seconds = (totalSeconds % 60L).toInt()
-    val centiseconds = ((state.elapsedMillis % 1000L) / 10L).toInt()
 
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         val isTablet = maxWidth >= 600.dp
-        val isLandscape = maxWidth > maxHeight
 
-        // Scale digits generously for tablets while never clipping on smaller viewports
         val digitSp = when {
-            maxWidth >= 1000.dp && maxHeight >= 600.dp -> 148.sp
-            maxWidth >= 800.dp && maxHeight >= 520.dp -> 128.sp
-            maxWidth >= 600.dp -> 104.sp
-            maxWidth >= 420.dp -> 68.sp
+            maxWidth >= 1000.dp && maxHeight >= 600.dp -> 156.sp
+            maxWidth >= 800.dp && maxHeight >= 520.dp -> 134.sp
+            maxWidth >= 600.dp -> 108.sp
+            maxWidth >= 420.dp -> 70.sp
             else -> 54.sp
         }
         val unitSp = if (isTablet) 16.sp else 12.sp
-        val primaryBtnHeight = if (isTablet) 84.dp else 66.dp
-        val secondaryBtnHeight = if (isTablet) 76.dp else 60.dp
+        val primaryBtnHeight = if (isTablet) 86.dp else 66.dp
+        val secondaryBtnHeight = if (isTablet) 78.dp else 60.dp
 
         Column(
             modifier = Modifier
@@ -89,100 +79,52 @@ fun StopwatchScreen(
                 .padding(
                     start = if (isTablet) 40.dp else 20.dp,
                     end = if (isTablet) 40.dp else 20.dp,
-                    top = if (isLandscape && !isTablet) 16.dp else 32.dp,
-                    bottom = if (isTablet) 120.dp else 104.dp
+                    top = 24.dp,
+                    bottom = if (isTablet) 128.dp else 108.dp
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Subtle status pill
-            Surface(
-                shape = CircleShape,
-                color = if (state.isRunning) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                }
-            ) {
-                Text(
-                    text = when {
-                        state.isRunning -> "RUNNING"
-                        state.elapsedMillis > 0L -> "PAUSED"
-                        else -> "STOPWATCH"
-                    },
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontSize = if (isTablet) 15.sp else 13.sp,
-                        letterSpacing = 2.sp,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = if (state.isRunning) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(if (isTablet) 28.dp else 18.dp))
-
-            // Massive HH:MM:SS display card
+            // Massive clean HH:MM:SS display card
             Surface(
                 shape = RoundedCornerShape(if (isTablet) 40.dp else 28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 tonalElevation = 2.dp,
-                modifier = Modifier.widthIn(max = 1040.dp)
+                modifier = Modifier.widthIn(max = 1080.dp)
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                     modifier = Modifier.padding(
-                        horizontal = if (isTablet) 52.dp else 24.dp,
-                        vertical = if (isTablet) 36.dp else 24.dp
+                        horizontal = if (isTablet) 56.dp else 24.dp,
+                        vertical = if (isTablet) 42.dp else 26.dp
                     )
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        TimeSegment(
-                            value = "%02d".format(hours),
-                            label = "HOURS",
-                            digitSp = digitSp,
-                            unitSp = unitSp
-                        )
-                        ColonSeparator(digitSp = digitSp, isActive = state.isRunning)
-                        TimeSegment(
-                            value = "%02d".format(minutes),
-                            label = "MINUTES",
-                            digitSp = digitSp,
-                            unitSp = unitSp
-                        )
-                        ColonSeparator(digitSp = digitSp, isActive = state.isRunning)
-                        TimeSegment(
-                            value = "%02d".format(seconds),
-                            label = "SECONDS",
-                            digitSp = digitSp,
-                            unitSp = unitSp
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(if (isTablet) 10.dp else 6.dp))
-
-                    Text(
-                        text = ".%02d".format(centiseconds),
-                        style = TextStyle(
-                            fontSize = if (isTablet) 34.sp else 24.sp,
-                            fontWeight = FontWeight.Medium,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                    TimeSegment(
+                        value = "%02d".format(hours),
+                        label = "HOURS",
+                        digitSp = digitSp,
+                        unitSp = unitSp
+                    )
+                    ColonSeparator(digitSp = digitSp, isActive = state.isRunning)
+                    TimeSegment(
+                        value = "%02d".format(minutes),
+                        label = "MINUTES",
+                        digitSp = digitSp,
+                        unitSp = unitSp
+                    )
+                    ColonSeparator(digitSp = digitSp, isActive = state.isRunning)
+                    TimeSegment(
+                        value = "%02d".format(seconds),
+                        label = "SECONDS",
+                        digitSp = digitSp,
+                        unitSp = unitSp
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(if (isTablet) 40.dp else 26.dp))
+            Spacer(modifier = Modifier.height(if (isTablet) 44.dp else 28.dp))
 
-            // Large tablet-friendly Material 3 controls
             val primaryCorner by animateDpAsState(
                 targetValue = if (state.isRunning) 26.dp else 44.dp,
                 animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -206,7 +148,7 @@ fun StopwatchScreen(
             )
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(if (isTablet) 20.dp else 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (isTablet) 24.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FilledTonalButton(
@@ -217,7 +159,7 @@ fun StopwatchScreen(
                     enabled = state.elapsedMillis > 0L,
                     shape = CircleShape,
                     modifier = Modifier.height(secondaryBtnHeight),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 20.dp)
+                    contentPadding = PaddingValues(horizontal = if (isTablet) 36.dp else 22.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
@@ -228,7 +170,7 @@ fun StopwatchScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Reset",
-                            fontSize = 20.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -246,8 +188,8 @@ fun StopwatchScreen(
                     ),
                     modifier = Modifier
                         .height(primaryBtnHeight)
-                        .widthIn(min = if (isTablet) 240.dp else 164.dp),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 40.dp else 28.dp)
+                        .widthIn(min = if (isTablet) 260.dp else 176.dp),
+                    contentPadding = PaddingValues(horizontal = if (isTablet) 44.dp else 28.dp)
                 ) {
                     Icon(
                         imageVector = if (state.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -261,36 +203,6 @@ fun StopwatchScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
-
-                FilledTonalButton(
-                    onClick = {
-                        if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onLap()
-                    },
-                    enabled = state.elapsedMillis > 0L,
-                    shape = CircleShape,
-                    modifier = Modifier.height(secondaryBtnHeight),
-                    contentPadding = PaddingValues(horizontal = if (isTablet) 32.dp else 20.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Flag,
-                        contentDescription = "Lap",
-                        modifier = Modifier.size(if (isTablet) 28.dp else 22.dp)
-                    )
-                    if (isTablet) {
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Lap",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-
-            if (state.laps.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(if (isTablet) 28.dp else 18.dp))
-                LapStrip(laps = state.laps, isTablet = isTablet)
             }
         }
     }
@@ -342,66 +254,6 @@ private fun ColonSeparator(
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
         },
-        modifier = Modifier.padding(horizontal = 6.dp, vertical = 0.dp)
+        modifier = Modifier.padding(horizontal = 6.dp)
     )
-}
-
-@Composable
-private fun LapStrip(
-    laps: List<LapRecord>,
-    isTablet: Boolean
-) {
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(horizontal = 8.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        items(laps, key = { it.number }) { lap ->
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
-            ) {
-                Column(
-                    modifier = Modifier.padding(
-                        horizontal = if (isTablet) 22.dp else 16.dp,
-                        vertical = if (isTablet) 14.dp else 10.dp
-                    )
-                ) {
-                    Text(
-                        text = "Lap ${lap.number}",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontSize = if (isTablet) 14.sp else 12.sp
-                        ),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = formatHms(lap.lapMillis),
-                        style = TextStyle(
-                            fontSize = if (isTablet) 22.sp else 17.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Total ${formatHms(lap.totalMillis)}",
-                        style = TextStyle(
-                            fontSize = if (isTablet) 13.sp else 11.sp,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun formatHms(millis: Long): String {
-    val totalSec = millis / 1000L
-    val h = totalSec / 3600L
-    val m = (totalSec % 3600L) / 60L
-    val s = totalSec % 60L
-    return "%02d:%02d:%02d".format(h, m, s)
 }
